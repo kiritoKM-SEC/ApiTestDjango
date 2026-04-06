@@ -1,10 +1,10 @@
 from django.urls import path
+from rest_framework.routers import DefaultRouter
 from . import views
 
 app_name = 'users'
 
-urlpatterns = [
-    path('users/', views.UsersViews.as_view(), name='users'),
-    path('hello/', views.HelloWorld.as_view(), name='hello'),
-    path('create/', views.CreateUser.as_view(), name='create')
-]
+router = DefaultRouter()
+router.register(r'users', views.UsersViews, basename='users')
+router.register(r'create',  views.HelloWorld, basename='hello')
+urlpatterns = router.urls
