@@ -30,35 +30,24 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
         methods=['GET'] ,
         auth=[{'BearerAuth': []}],
         tags=['Users'] ,
-        summary='Выводит список пользователей' ,
-        description='Выводит список пользователей для авторизованных запросов' ,
+        summary='List all users' ,
+        description='Returns a list of all users. Requires authentication.' ,
         responses= {200: UserSerializer},
-
-
     )
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
     @extend_schema(
         tags=['Users'] ,
-        summary='Получить пользователя по ID' ,
-        description='Возвращает одного пользователя по его идентификатору.' ,
-        parameters=[
-            OpenApiParameter(
-                name='pk' ,
-                type=int ,
-                location=OpenApiParameter.PATH ,  # <-- параметр в URL /users/{pk}/
-                description='ID пользователя' ,
-                required=True ,
-            )
-        ] ,
+        summary='Get user by ID' ,
+        description='Returns a single user by their ID.' ,
         responses={
             200: OpenApiResponse(
                 response=UserSerializer ,
-                description='Пользователь найден' ,
+                description='User found' ,
                 examples=[
                     OpenApiExample(
-                        'Пример ответа' ,
+                        'Response Example' ,
                         value={
                             'id': 1 ,
                             'username': 'admin' ,
@@ -74,21 +63,10 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
 
     @extend_schema(
         tags=['Users'] ,
-        summary='Создать пользователя' ,
-        description='Создаёт нового пользователя.' ,
-        examples=[
-                OpenApiExample(
-                    'Пример запроса request json' ,
-                    value={
-                        'username': 'admin' ,
-                        'password': 1234 ,
-                        'email': 'admin@example.com' ,
-                    }
-                )
-        ],  # <-- форма запроса
-        responses={
-            201: {'status', 'create'}
-        } ,
+        summary='Create a new user' ,
+        description='Creates a new user.' ,
+        request=UserCreateSerializer,
+        responses={201: OpenApiResponse(description='User successfully created')} ,
     )
     @action(
         detail=False ,
@@ -109,7 +87,7 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
             )
             user.save()
         except django.db.utils.IntegrityError:
-           return Response({"error": "User with this username already exsists"}, status=403)
+           return Response({"error": "User with this username already exists"}, status=403)
         except Exception as err:
             return Response({"error": str(err)} , status=403)
 
@@ -120,15 +98,10 @@ class HelloWorld(ViewSet):
 
     @extend_schema(
         methods=['GET'],
-        tags=['basic'] ,
-        summary='Вывод текущего времени по UTC' ,
-        description='Возвращает час и минуты в формате H:M' ,
-        responses={
-            200: {
-                    'date':'M:H'
-                }
-            }
-
+        tags=['Basic'] ,
+        summary='Get current time in UTC' ,
+        description='Returns the current hour and minute in H:M format.' ,
+        responses={200: OpenApiResponse(description='Current time')}
     )
     def list(self, request):
         date = datetime.datetime.now().strftime('%H:%M')
@@ -145,13 +118,13 @@ class CustomTokenObtainPairView(TokenObtainPairView):
 
     @extend_schema(
         tags=['Auth'],
-        summary='Получить токен для авторизации',
-        description='Возвращает access и refresh токены',
+        summary='Obtain auth token',
+        description='Returns access and refresh tokens.',
         request={
             'application/json': {
                 'example': {
                     'username': 'admin' ,
-                    'password': '1234'
+                    'password': 'password123'
                 }
             }
         } ,
@@ -167,12 +140,11 @@ class CustomTokenObtainPairView(TokenObtainPairView):
     def post(self, request, *args, **kwargs) -> Response:
         return super().post(request, *args, **kwargs)
 
-# если хотим использовать, то нужно использовать классическое добавление ссылок в Django
 class CustomTokenRefreshView(TokenRefreshView):
 
     @extend_schema(
         tags=['Auth'],
-        summary='Обновить access токен',
+        summary='Refresh access token',
         request={
             'application/json': {
                 'example': {
