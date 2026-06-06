@@ -109,9 +109,9 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
             )
             user.save()
         except django.db.utils.IntegrityError:
-           return Response({"error": "User with this username already exsists"}, status=403)
+            return Response({"error": "A user with this username already exists. Please choose a different username."}, status=403)
         except Exception as err:
-            return Response({"error": str(err)} , status=403)
+            return Response({"error": str(err)}, status=403)
 
         return Response({"status": "create"}, status=201)
 
