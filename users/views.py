@@ -81,13 +81,13 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
                     'Пример запроса request json' ,
                     value={
                         'username': 'admin' ,
-                        'password': 1234 ,
+                        'password': '1234' ,
                         'email': 'admin@example.com' ,
                     }
                 )
         ],  # <-- форма запроса
         responses={
-            201: {'status', 'create'}
+            201: {'status': 'create'}
         } ,
     )
     @action(
@@ -109,7 +109,7 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
             )
             user.save()
         except django.db.utils.IntegrityError:
-           return Response({"error": "User with this username already exsists"}, status=403)
+           return Response({"error": "User with this username already exists. Please choose a different username."}, status=403)
         except Exception as err:
             return Response({"error": str(err)} , status=403)
 
@@ -125,7 +125,7 @@ class HelloWorld(ViewSet):
         description='Возвращает час и минуты в формате H:M' ,
         responses={
             200: {
-                    'date':'M:H'
+                    'date':'H:M'
                 }
             }
 
