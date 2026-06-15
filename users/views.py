@@ -47,7 +47,7 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
             OpenApiParameter(
                 name='pk' ,
                 type=int ,
-                location=OpenApiParameter.PATH ,  # <-- параметр в URL /users/{pk}/
+                location=OpenApiParameter.PATH,  # <-- параметр в URL /users/{pk}/
                 description='ID пользователя' ,
                 required=True ,
             )
@@ -60,17 +60,16 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
                     OpenApiExample(
                         'Пример ответа' ,
                         value={
-                            'id': 1 ,
                             'username': 'admin' ,
-                            'email': 'admin@example.com' ,
+                            'is_active': True ,
                         } ,
                     )
                 ] ,
             )
         } ,
     )
-    def retrieve(self , request , *args , **kwargs):
-        return super().retrieve(request , *args , **kwargs)
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
 
     @extend_schema(
         tags=['Users'] ,
@@ -87,7 +86,7 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
                 )
         ],  # <-- форма запроса
         responses={
-            201: {'status', 'create'}
+            201: {'status': 'create'}
         } ,
     )
     @action(
@@ -96,7 +95,7 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
         url_path='create',
         permission_classes=[AllowAny]  # <-- переопределили
     )
-    def create_user(self , request: rest_framework.request.Request , *args , **kwargs):
+    def create_user(self, request: rest_framework.request.Request, *args, **kwargs):
         username = request.data.get('username')
         print(username)
         email = request.data.get('email')
@@ -109,9 +108,9 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
             )
             user.save()
         except django.db.utils.IntegrityError:
-           return Response({"error": "User with this username already exsists"}, status=403)
+           return Response({"error": "User with this username already exists"}, status=403)
         except Exception as err:
-            return Response({"error": str(err)} , status=403)
+            return Response({"error": str(err)}, status=403)
 
         return Response({"status": "create"}, status=201)
 
@@ -125,7 +124,7 @@ class HelloWorld(ViewSet):
         description='Возвращает час и минуты в формате H:M' ,
         responses={
             200: {
-                    'date':'M:H'
+                    'date':'H:M'
                 }
             }
 
