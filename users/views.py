@@ -87,7 +87,15 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
                 )
         ],  # <-- форма запроса
         responses={
-            201: {'status', 'create'}
+            201: OpenApiResponse(
+                description='Пользователь создан',
+                examples=[
+                    OpenApiExample(
+                        'Пример ответа',
+                        value={"status": "create"}
+                    )
+                ]
+            )
         } ,
     )
     @action(
@@ -109,7 +117,7 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
             )
             user.save()
         except django.db.utils.IntegrityError:
-           return Response({"error": "User with this username already exsists"}, status=403)
+           return Response({"error": "User with this username already exists"}, status=403)
         except Exception as err:
             return Response({"error": str(err)} , status=403)
 
@@ -124,14 +132,20 @@ class HelloWorld(ViewSet):
         summary='Вывод текущего времени по UTC' ,
         description='Возвращает час и минуты в формате H:M' ,
         responses={
-            200: {
-                    'date':'M:H'
-                }
-            }
+            200: OpenApiResponse(
+                description='Текущее время',
+                examples=[
+                    OpenApiExample(
+                        'Пример ответа',
+                        value={'date': 'H:M'}
+                    )
+                ]
+            )
+        }
 
     )
     def list(self, request):
-        date = datetime.datetime.now().strftime('%H:%M')
+        date = datetime.datetime.now(datetime.timezone.utc).strftime('%H:%M')
         return Response({"date": date})
 
 
