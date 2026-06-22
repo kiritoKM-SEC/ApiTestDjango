@@ -7,17 +7,14 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.viewsets import ModelViewSet, ViewSet, GenericViewSet
 from rest_framework.mixins import ListModelMixin, CreateModelMixin, RetrieveModelMixin
 from django.contrib.auth.models import User
-from rest_framework import generics
+from rest_framework import generics, serializers
 from rest_framework.response import Response
 from .api import UserSerializer, UserCreateSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from drf_spectacular.utils import (
-    extend_schema,        # <-- расширение описания эндпоинта
-    OpenApiParameter,     # <-- параметры пути/запроса
-    OpenApiResponse,      # <-- красивый ответ с описанием
-    OpenApiExample,
-    OpenApiRequest# <-- пример ответа/запроса
+    extend_schema, OpenApiParameter, OpenApiResponse,
+    OpenApiExample, OpenApiRequest, inline_serializer
 )
 
 
@@ -87,7 +84,14 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
                 )
         ],  # <-- форма запроса
         responses={
-            201: {'status', 'create'}
+            201: OpenApiResponse(
+                response=inline_serializer(
+                    name='UserCreateResponse',
+                    fields={'status': serializers.CharField()}
+                ),
+                description='Пользователь создан',
+                examples=[OpenApiExample('Ответ', value={'status': 'create'})]
+            )
         } ,
     )
     @action(
@@ -109,7 +113,7 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
             )
             user.save()
         except django.db.utils.IntegrityError:
-           return Response({"error": "User with this username already exsists"}, status=403)
+           return Response({"error": "User with this username already exists"}, status=403)
         except Exception as err:
             return Response({"error": str(err)} , status=403)
 
@@ -124,14 +128,18 @@ class HelloWorld(ViewSet):
         summary='Вывод текущего времени по UTC' ,
         description='Возвращает час и минуты в формате H:M' ,
         responses={
-            200: {
-                    'date':'M:H'
-                }
-            }
-
+            200: OpenApiResponse(
+                response=inline_serializer(
+                    name='TimeResponse',
+                    fields={'date': serializers.CharField()}
+                ),
+                description='Текущее время',
+                examples=[OpenApiExample('Ответ', value={'date': '12:30'})]
+            )
+        }
     )
     def list(self, request):
-        date = datetime.datetime.now().strftime('%H:%M')
+        date = datetime.datetime.now(datetime.timezone.utc).strftime('%H:%M')
         return Response({"date": date})
 
 
