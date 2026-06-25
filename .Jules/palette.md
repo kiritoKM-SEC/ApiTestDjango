@@ -1,0 +1,3 @@
+## 2026-06-25 - API Documentation Accuracy as Micro-UX/DX
+**Learning:** In API-first development, the documentation (e.g., OpenAPI schemas) is a primary user interface for developers. Mismatches between documentation (like `M:H` vs `H:M` format or set literals instead of dictionaries in schema examples) can lead to integration errors and poor developer experience (DX). Typographic errors in error messages also diminish the perceived quality of the interface.
+**Action:** Always verify that `@extend_schema` examples match the actual view implementation and that error messages are correctly spelled and actionable. Use automated tests to verify both implementation and, where possible, schema integrity.
