@@ -87,7 +87,7 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
                 )
         ],  # <-- форма запроса
         responses={
-            201: {'status', 'create'}
+            201: {'status': 'create'}
         } ,
     )
     @action(
@@ -98,7 +98,6 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
     )
     def create_user(self , request: rest_framework.request.Request , *args , **kwargs):
         username = request.data.get('username')
-        print(username)
         email = request.data.get('email')
         password = request.data.get('password')
         try:
@@ -109,7 +108,7 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
             )
             user.save()
         except django.db.utils.IntegrityError:
-           return Response({"error": "User with this username already exsists"}, status=403)
+           return Response({"error": "User with this username already exists"}, status=403)
         except Exception as err:
             return Response({"error": str(err)} , status=403)
 
@@ -125,7 +124,7 @@ class HelloWorld(ViewSet):
         description='Возвращает час и минуты в формате H:M' ,
         responses={
             200: {
-                    'date':'M:H'
+                    'date':'H:M'
                 }
             }
 
