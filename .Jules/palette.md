@@ -1,0 +1,3 @@
+## 2025-05-15 - Precision in User-Facing Error Messages and API Documentation
+**Learning:** Users and developers rely on exactness. A typo in an error message (like "exsists") or a mismatch in API documentation (like time formats or UTC vs. Local) erodes trust and can lead to implementation errors. Micro-UX improvements should ensure that if backend logic is out-of-scope for change, the documentation must accurately reflect the existing behavior to maintain a consistent developer experience.
+**Action:** Always verify that error strings are typo-free and that OpenAPI examples and summaries match the actual implementation logic (e.g., date formats and timezones).
