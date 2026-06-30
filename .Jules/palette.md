@@ -1,0 +1,3 @@
+## 2025-05-15 - [API Documentation Integrity]
+**Learning:** API documentation is a user interface for developers. Mismatches between documented examples (e.g., using `id` or `email` when the serializer only exposes `username` and `is_active`) and actual responses create friction and distrust in the API. Correcting these involves aligning `@extend_schema` with the implementation's fields and data formats (like `HH:MM`).
+**Action:** When modifying serializers or views, proactively audit the corresponding `@extend_schema` decorators to ensure examples and response descriptions match the actual code logic.
