@@ -60,9 +60,8 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
                     OpenApiExample(
                         'Пример ответа' ,
                         value={
-                            'id': 1 ,
                             'username': 'admin' ,
-                            'email': 'admin@example.com' ,
+                            'is_active': True ,
                         } ,
                     )
                 ] ,
@@ -87,7 +86,15 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
                 )
         ],  # <-- форма запроса
         responses={
-            201: {'status', 'create'}
+            201: OpenApiResponse(
+                description='Пользователь успешно создан',
+                examples=[
+                    OpenApiExample(
+                        'Пример успешного ответа',
+                        value={'status': 'create'}
+                    )
+                ]
+            )
         } ,
     )
     @action(
@@ -109,7 +116,7 @@ class UsersViews(ListModelMixin, CreateModelMixin, RetrieveModelMixin, GenericVi
             )
             user.save()
         except django.db.utils.IntegrityError:
-           return Response({"error": "User with this username already exsists"}, status=403)
+           return Response({"error": "User with this username already exists"}, status=403)
         except Exception as err:
             return Response({"error": str(err)} , status=403)
 
@@ -124,10 +131,16 @@ class HelloWorld(ViewSet):
         summary='Вывод текущего времени по UTC' ,
         description='Возвращает час и минуты в формате H:M' ,
         responses={
-            200: {
-                    'date':'M:H'
-                }
-            }
+            200: OpenApiResponse(
+                description='Текущее время сервера',
+                examples=[
+                    OpenApiExample(
+                        'Пример ответа',
+                        value={'date': '12:00'}
+                    )
+                ]
+            )
+        }
 
     )
     def list(self, request):
